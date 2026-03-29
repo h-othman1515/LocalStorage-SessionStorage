@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search System with Storage</title>
+    <style>
+      /* General Setup */
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background-color: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        padding-top: 60px;
+        margin: 0;
+      }
+
+      /* The Main Container */
+      #results-container {
+        background: #ffffff;
+        width: 100%;
+        max-width: 400px;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* The Search */
+      #search-input {
+        flex: 1; /* This makes the input stretch to fill available space */
+        height: 50px;
+        padding: 14px 16px;
+        font-size: 16px;
+        border: 2px solid #e1e4e8;
+        border-right: none; /* Remove right border to join button */
+        border-radius: 10px 0 0 10px; /* Round only left corners */
+        outline: none;
+        box-sizing: border-box;
+      }
+
+      #search-input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+      }
+
+      #search-input::placeholder {
+        color: #99aab5;
+      }
+
+      /* Result Items */
+      p {
+        margin: 4px 0;
+        padding: 12px 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        color: #2d3436;
+        font-weight: 500;
+        border: 1px solid transparent;
+        transition:
+          transform 0.1s,
+          background-color 0.2s;
+
+        display: flex;
+      }
+
+      p:hover {
+        background-color: #eef2ff;
+        border-color: #d1d8ff;
+        transform: translateX(5px);
+        cursor: pointer;
+      }
+
+      /* No results */
+      p:empty {
+        display: none;
+      }
+
+      .del-btn {
+        background-color: #ff4757;
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        border-radius: 4px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-left: auto;
+      }
+
+      .del-btn:hover {
+        background-color: #e84118;
+      }
+
+      img {
+        margin-right: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      #clear-btn {
+        background-color: #3b82f6;
+        height: 50px;
+        color: white;
+        border: 2px solid #3b82f6;
+        border-radius: 0 10px 10px 0;
+        padding: 0 20px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      #clear-btn:hover {
+        background-color: #2563eb;
+      }
+
+      .search-group {
+        display: flex;
+        width: 100%;
+        margin-bottom: 20px; /* Space between search and results */
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- step 3: UI -->
+    <div id="results-container">
+      <div class="search-group">
+        <input id="search-input" type="text" placeholder="Search users..." />
+        <button id="clear-btn">Clear</button>
+      </div>
+    </div>
+
+    <script>
+      // Step 1: Data
+      const users = [
+        {
+          name: "Ahmad",
+          avatar_url: "https://api.dicebear.com/7.x/miniavs/svg?seed=Ahmad",
+        },
+        {
+          name: "Ali",
+          avatar_url: "https://api.dicebear.com/7.x/miniavs/svg?seed=abdul",
+        },
+        {
+          name: "Sara",
+          avatar_url: "https://api.dicebear.com/7.x/miniavs/svg?seed=sara",
+        },
+        {
+          name: "Lana",
+          avatar_url: "https://api.dicebear.com/7.x/miniavs/svg?seed=ali",
+        },
+      ];
+
+      // Step 2: Store users
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // UI Elements
+      const searchInput = document.getElementById("search-input");
+      const resultsContainer = document.getElementById("results-container");
+      const clearBtn = document.getElementById("clear-btn");
+
+      // Clear button logic
+      clearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        localStorage.removeItem("lastSearch"); // Clear last search from storage
+        resultsList.innerHTML = ""; // Clear results
+      });
+
+      // Create a div for results
+      const resultsList = document.createElement("div");
+      resultsContainer.appendChild(resultsList);
+
+      function search(query) {
+        const storedUsers = JSON.parse(localStorage.getItem("users"));
+        const filteredUsers = storedUsers.filter((user) =>
+          user.name.toLowerCase().includes(query.toLowerCase()),
+        );
+
+        // Clear only the results, not the input
+        resultsList.innerHTML = "";
+
+        filteredUsers.forEach((user) => {
+          const p = document.createElement("p");
+          const img = document.createElement("img");
+          img.src = user.avatar_url || "https://via.placeholder.com/32"; // Added fallback
+
+          // Create a span or text node for the name
+          const nameText = document.createTextNode(user.name);
+
+          // Append them
+          p.appendChild(img);
+          p.appendChild(nameText);
+
+          // delete button
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.classList.add("del-btn");
+          p.appendChild(delBtn);
+
+          resultsList.appendChild(p);
+        });
+      }
+
+      //   delete logic
+      resultsList.addEventListener("click", function (event) {
+        if (event.target.classList.contains("del-btn")) {
+          const userName = event.target.parentElement.textContent
+            .replace("Delete", "")
+            .trim();
+          event.target.parentElement.remove();
+        }
+      });
+
+      // Step 4: Search Logic and Step 5: Save last search
+      searchInput.addEventListener("input", function () {
+        const query = searchInput.value;
+        localStorage.setItem("lastSearch", query); // step 5: Save last search
+        search(query);
+      });
+
+      // Step 5: Restore last search on reload
+      window.addEventListener("DOMContentLoaded", () => {
+        const savedQuery = localStorage.getItem("lastSearch") || "";
+        searchInput.value = savedQuery;
+        search(savedQuery);
+      });
+    </script>
+  </body>
+</html>
